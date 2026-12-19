@@ -1,0 +1,7 @@
+.env
+.env.*
+debug*.html
+__pycache__/
+*.pyc
+.venv/
+venv/

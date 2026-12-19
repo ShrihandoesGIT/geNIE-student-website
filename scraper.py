@@ -7,6 +7,7 @@ import re
 import secrets
 import string
 import sys
+import time
 from fractions import Fraction
 from urllib.parse import urljoin
 
@@ -23,10 +24,69 @@ HEADERS = {
     "Upgrade-Insecure-Requests": "1",
 }
 TIMEOUT = 20
+# Total time allowed for one student's request. Keep below the Gunicorn timeout.
+TIME_BUDGET = 60
 
 
 class LoginError(Exception):
-    pass
+    """The portal rejected the student's details."""
+
+    code = "LOGIN_FAILED"
+
+
+class VerificationError(LoginError):
+    """The portal rejected the last four digits."""
+
+    code = "VERIFICATION_FAILED"
+
+
+class PortalError(Exception):
+    """The portal did not behave as expected. Messages are safe to show."""
+
+    code = "PORTAL_CHANGED"
+    status = 502
+
+    def __init__(self, message="The attendance portal returned a page this app does not recognise."):
+        super().__init__(message)
+
+
+class SessionExpiredError(PortalError):
+    code = "SESSION_EXPIRED"
+
+    def __init__(self):
+        super().__init__("The attendance portal signed the session out.")
+
+
+class PortalTimeout(PortalError):
+    code = "PORTAL_TIMEOUT"
+    status = 504
+
+    def __init__(self):
+        super().__init__("The attendance portal took too long to respond.")
+
+
+def _fetch(send, url, deadline, **kwargs):
+    """One portal request, limited by both TIMEOUT and the overall deadline."""
+    remaining = deadline - time.monotonic()
+    if remaining <= 0:
+        raise PortalTimeout()
+    r = send(url, timeout=min(TIMEOUT, remaining), **kwargs)
+    r.raise_for_status()
+    r.encoding = "utf-8"
+    return r
+
+
+def _is_login_page(soup):
+    """First-step page. Its hidden "Login Failed" box is always present, so ignore text."""
+    form = soup.find("form", id="login-form")
+    return form is not None and form.find("select", attrs={"name": "dd"}) is not None
+
+
+def _verification_form(soup):
+    form = soup.find("form", id="login-form")
+    if form is None or form.find("select", id="id-type-select") is None:
+        return None
+    return form
 
 
 def _course_table(soup):
@@ -46,14 +106,12 @@ def encode_dob(dob):
     return base64.b64encode(mixed.encode()).decode()
 
 
-def login(s, usn, dob, last4, id_type="1"):
+def login(s, usn, dob, last4, id_type, deadline):
     # Step 1: GET login page & CSRF token
-    r = s.get(BASE, headers=HEADERS, timeout=TIMEOUT)
-    r.raise_for_status()
-    r.encoding = "utf-8"
+    r = _fetch(s.get, BASE, deadline, headers=HEADERS)
     form = BeautifulSoup(r.text, "html.parser").find("form", id="login-form")
     if form is None:
-        raise RuntimeError("Login form not found")
+        raise PortalError()
 
     data = [
         (i["name"], i.get("value", ""))
@@ -70,9 +128,8 @@ def login(s, usn, dob, last4, id_type="1"):
     ])
     post_headers = dict(HEADERS)
     post_headers["Content-Type"] = "application/x-www-form-urlencoded"
-    r = s.post(urljoin(BASE, form.get("action", "index.php")), data=data, headers=post_headers, timeout=TIMEOUT)
-    r.raise_for_status()
-    r.encoding = "utf-8"
+    r = _fetch(s.post, urljoin(BASE, form.get("action", "index.php")), deadline,
+               data=data, headers=post_headers)
     del data
 
     soup = BeautifulSoup(r.text, "html.parser")
@@ -80,37 +137,45 @@ def login(s, usn, dob, last4, id_type="1"):
         return soup
 
     # Step 2: Handle the 4-digit verification form (#login-form with idType & enteredid)
-    vform = soup.find("form", id="login-form")
-    if vform is not None and vform.find("select", id="id-type-select"):
-        vdata = [
-            ("idType", id_type),
-            ("enteredid", last4),
-        ]
-        for i in vform.find_all("input", {"type": "hidden"}):
-            name = i.get("name")
-            if not name or name in ("idType", "enteredid"):
-                continue
-            val = i.get("value", "")
-            if name == "username":
-                val = val.lower()
-            vdata.append((name, val))
+    vform = _verification_form(soup)
+    if vform is None:
+        if _is_login_page(soup):
+            raise LoginError("Login failed: the portal did not accept the USN and date of birth.")
+        raise PortalError()
 
-        action = urljoin(BASE, vform.get("action") or "index.php")
-        r = s.post(action, data=vdata, headers=post_headers, timeout=TIMEOUT)
-        r.raise_for_status()
-        r.encoding = "utf-8"
-        soup = BeautifulSoup(r.text, "html.parser")
-        if _course_table(soup) is not None:
-            return soup
+    offered = [o["value"] for o in vform.find("select", id="id-type-select").find_all("option")
+               if o.get("value")]
+    if offered and id_type not in offered:
+        raise PortalError("The portal no longer offers the selected verification type.")
 
-    with open("debug.html", "w", encoding="utf-8") as f:
-        f.write(r.text)
-    raise LoginError(f"Login failed (final URL: {r.url}). Saved debug.html.")
+    vdata = [
+        ("idType", id_type),
+        ("enteredid", last4),
+    ]
+    for i in vform.find_all("input", {"type": "hidden"}):
+        name = i.get("name")
+        if not name or name in ("idType", "enteredid"):
+            continue
+        val = i.get("value", "")
+        if name == "username":
+            val = val.lower()
+        vdata.append((name, val))
+
+    action = urljoin(BASE, vform.get("action") or "index.php")
+    r = _fetch(s.post, action, deadline, data=vdata, headers=post_headers)
+    soup = BeautifulSoup(r.text, "html.parser")
+    if _course_table(soup) is not None:
+        return soup
+
+    if _is_login_page(soup) or _verification_form(soup) is not None:
+        raise VerificationError("Login failed: the portal did not accept the last four digits "
+                                "for the selected verification type.")
+    raise PortalError()
 
 
 def list_subjects(soup):
     table = _course_table(soup)
-    header, out = None, []
+    header, out, unlinked = None, [], False
     for tr in table.find_all("tr"):
         cells = [c.get_text(" ", strip=True) for c in tr.find_all(["th", "td"])]
         up = [c.upper() for c in cells]
@@ -122,6 +187,8 @@ def list_subjects(soup):
         a = next((a for a in tr.find_all("a", href=True)
                   if "ATTENDANCE" in a.get_text(" ", strip=True).upper()), None)
         if not a:
+            # A row with several cells looks like a course; a single cell is a "no records" note.
+            unlinked = unlinked or len(tr.find_all("td")) > 1
             continue
         try:
             code = cells[header.index("COURSE CODE")]
@@ -130,8 +197,8 @@ def list_subjects(soup):
             continue
         out.append({"course_code": code, "course_name": name,
                     "href": urljoin(BASE, a["href"])})
-    if not out:
-        raise RuntimeError("No subjects with ATTENDANCE links found")
+    if header is None or "COURSE NAME" not in header or (not out and unlinked):
+        raise PortalError()
     return out
 
 
@@ -164,9 +231,9 @@ def parse_attendance(html):
                 absent = 0
 
     if present is None or absent is None:
-        with open("debug_attendance.html", "w", encoding="utf-8") as f:
-            f.write(html)
-        raise RuntimeError("Could not parse present/absent counts (saved debug_attendance.html)")
+        if _is_login_page(soup):
+            raise SessionExpiredError()
+        raise PortalError("Could not read the attendance counts for a subject.")
     return present, absent, still or 0
 
 def target_math(p, c, still, projected, target):
@@ -204,13 +271,12 @@ def build_subject(sub, present, absent, still):
 
 
 def fetch_attendance(usn, dob, last4, id_type="1"):
+    deadline = time.monotonic() + TIME_BUDGET
     with requests.Session() as s:
-        dash = login(s, usn, dob, last4, id_type)
+        dash = login(s, usn, dob, last4, id_type, deadline)
         subjects = []
         for sub in list_subjects(dash):
-            r = s.get(sub["href"], headers=HEADERS, timeout=TIMEOUT)
-            r.raise_for_status()
-            r.encoding = "utf-8"
+            r = _fetch(s.get, sub["href"], deadline, headers=HEADERS)
             subjects.append(build_subject(sub, *parse_attendance(r.text)))
     return {"usn": usn, "subjects": subjects}
 
@@ -218,12 +284,14 @@ def fetch_attendance(usn, dob, last4, id_type="1"):
 if __name__ == "__main__":
     usn = input("USN: ").strip()
     dob = getpass.getpass("DOB (YYYY-MM-DD): ").strip()
-    last4 = input("Last 4 digits (e.g. 2801): ").strip()
+    last4 = input("Last 4 digits (e.g. 1234): ").strip()
     try:
         result = fetch_attendance(usn, dob, last4)
-    except (LoginError, RuntimeError, requests.RequestException) as e:
+    except (LoginError, PortalError) as e:
         sys.exit(f"Error: {e}")
+    except requests.RequestException as e:
+        sys.exit(f"Error: {type(e).__name__}")
     finally:
         dob = None
         last4 = None
-    print(json.dumps(result, indent=2))
+    print(json.dumps(result, indent=2))
