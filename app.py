@@ -6,6 +6,12 @@ from scraper import LoginError, fetch_attendance
 app = Flask(__name__)
 CORS(app)
 
+VALID_ID_TYPES = {
+    "1": "Father Mobile Last 4 Digits",
+    "2": "Mother Mobile Last 4 Digits",
+    "5": "Guardian Mobile Last 4 Digits",
+}
+
 
 @app.route("/attendance", methods=["POST"])
 def attendance():
@@ -17,6 +23,11 @@ def attendance():
 
     if not usn or not dob or not last4:
         return jsonify({"error": "Please enter USN, DOB, and last 4 digits."}), 400
+
+    if id_type not in VALID_ID_TYPES:
+        return jsonify({
+            "error": f"Invalid id_type '{id_type}'. Allowed values: 1 (Father), 2 (Mother), 5 (Guardian)."
+        }), 400
 
     try:
         data = fetch_attendance(usn, dob, last4, id_type)
