@@ -1,0 +1,203 @@
+@import "tailwindcss";
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+/* ---------------------------------------------------------------
+   GeNIE design tokens: sage, cream and paprika
+   Sage    #B5C8B5 / #829D8C  -> backgrounds (about 60%)
+   Cream   #F1EBDD / #FAF7EF  -> surfaces (about 30%)
+   Paprika #B74732 / #D77A55  -> wordmark, active states, highlights (about 10%)
+   Forest  #20382E            -> text
+   --------------------------------------------------------------- */
+:root {
+  color-scheme: light;
+  --bg: #b5c8b5;
+  --bg-soft: #f1ebdd;
+  --surface: #faf7ef;
+  --surface-2: #f1ebdd;
+  --ink: #20382e;
+  --ink-strong: #20382e;
+  --ink-soft: #33493d;
+  --muted: #495a4f;
+  --line: rgb(32 56 46 / 0.16);
+  --line-strong: rgb(32 56 46 / 0.3);
+  --deep: #2f4f40;
+  --deep-2: #263f33;
+  --deep-3: #1a2c23;
+  --on-deep: #faf7ef;
+  --on-deep-soft: #d3ded0;
+  --ice: #b5c8b5;
+  --brand-text: #2f4f40;
+  --accent: #b74732;
+  --accent-soft: rgb(183 71 50 / 0.12);
+  --safe: #235b3d;
+  --safe-soft: rgb(35 91 61 / 0.12);
+  --danger: #932a1e;
+  --danger-soft: rgb(147 42 30 / 0.1);
+  --warn: #714a05;
+  --warn-soft: rgb(113 74 5 / 0.12);
+  --elev-card: 0 1px 2px rgb(32 56 46 / 0.08), 0 12px 32px -18px rgb(32 56 46 / 0.3);
+  --elev-lift: 0 2px 4px rgb(32 56 46 / 0.08), 0 22px 46px -22px rgb(32 56 46 / 0.42);
+}
+
+.dark {
+  color-scheme: dark;
+  --bg: #16261f;
+  --bg-soft: #1c2f26;
+  --surface: #213529;
+  --surface-2: #2a4133;
+  --ink: #ece7d9;
+  --ink-strong: #faf7ef;
+  --ink-soft: #c2d0c2;
+  --muted: #9dae9f;
+  --line: rgb(241 235 221 / 0.14);
+  --line-strong: rgb(241 235 221 / 0.28);
+  --deep: #2f4f40;
+  --deep-2: #263f33;
+  --deep-3: #1a2c23;
+  --on-deep: #faf7ef;
+  --on-deep-soft: #d3ded0;
+  --ice: #b5c8b5;
+  --brand-text: #b5c8b5;
+  --accent: #d77a55;
+  --accent-soft: rgb(215 122 85 / 0.18);
+  --safe: #86d3a8;
+  --safe-soft: rgb(134 211 168 / 0.14);
+  --danger: #ff9f8e;
+  --danger-soft: rgb(255 159 142 / 0.14);
+  --warn: #f0c56e;
+  --warn-soft: rgb(240 197 110 / 0.14);
+  --elev-card: 0 1px 0 rgb(255 255 255 / 0.03) inset, 0 16px 40px -22px rgb(0 0 0 / 0.65);
+  --elev-lift: 0 1px 0 rgb(255 255 255 / 0.05) inset, 0 24px 50px -24px rgb(0 0 0 / 0.8);
+}
+
+@theme inline {
+  --font-serif: var(--font-editorial), Georgia, "Times New Roman", serif;
+  --font-sans:
+    var(--font-jakarta), ui-sans-serif, system-ui, -apple-system, "Segoe UI",
+    sans-serif;
+  --font-mono:
+    var(--font-jetbrains), ui-monospace, "SFMono-Regular", Menlo, Consolas,
+    monospace;
+
+  --color-bg: var(--bg);
+  --color-bg-soft: var(--bg-soft);
+  --color-surface: var(--surface);
+  --color-surface-2: var(--surface-2);
+  --color-ink: var(--ink);
+  --color-ink-strong: var(--ink-strong);
+  --color-ink-soft: var(--ink-soft);
+  --color-muted: var(--muted);
+  --color-line: var(--line);
+  --color-line-strong: var(--line-strong);
+  --color-deep: var(--deep);
+  --color-deep-2: var(--deep-2);
+  --color-deep-3: var(--deep-3);
+  --color-on-deep: var(--on-deep);
+  --color-on-deep-soft: var(--on-deep-soft);
+  --color-ice: var(--ice);
+  --color-brand: var(--brand-text);
+  --color-accent: var(--accent);
+  --color-accent-soft: var(--accent-soft);
+  --color-safe: var(--safe);
+  --color-safe-soft: var(--safe-soft);
+  --color-danger: var(--danger);
+  --color-danger-soft: var(--danger-soft);
+  --color-warn: var(--warn);
+  --color-warn-soft: var(--warn-soft);
+
+  --shadow-card: var(--elev-card);
+  --shadow-lift: var(--elev-lift);
+}
+
+@utility bg-blueprint {
+  background-image:
+    linear-gradient(to right, rgb(216 226 235 / 0.09) 1px, transparent 1px),
+    linear-gradient(to bottom, rgb(216 226 235 / 0.09) 1px, transparent 1px);
+  background-size: 44px 44px;
+}
+
+@layer base {
+  html {
+    -webkit-text-size-adjust: 100%;
+    scroll-behavior: smooth;
+  }
+
+  body {
+    background-color: var(--bg);
+    color: var(--ink);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
+    transition: background-color 0.3s ease, color 0.3s ease;
+  }
+
+  ::selection {
+    background-color: var(--accent);
+    color: #ffffff;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+
+  input[type="date"]::-webkit-calendar-picker-indicator {
+    opacity: 0.55;
+    cursor: pointer;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
+}
+
+/* On phones the header leaves a strip at the top for the navigation island. */
+@media (max-width: 767px) {
+  [data-island-space] {
+    padding-top: 16px;
+  }
+}
+
+/* One-shot confirmation pulse used after a successful refresh */
+@keyframes confirm-pulse {
+  0% {
+    opacity: 0.9;
+    box-shadow: 0 0 0 0 rgb(183 71 50 / 0.45);
+  }
+  100% {
+    opacity: 0;
+    box-shadow: 0 0 0 14px rgb(183 71 50 / 0);
+  }
+}
+
+/* Dark mode directional wipe (View Transitions API) */
+::view-transition-old(root) {
+  animation: none;
+  z-index: 1;
+}
+::view-transition-new(root) {
+  z-index: 2;
+  animation: theme-wipe 560ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+@keyframes theme-wipe {
+  0% {
+    clip-path: polygon(100% 0%, 100% 0%, 100% 100%, 100% 100%);
+  }
+  55% {
+    clip-path: polygon(18% 0%, 100% 0%, 100% 100%, 0% 100%);
+  }
+  100% {
+    clip-path: polygon(0% 0%, 100% 0%, 100% 100%, 0% 100%);
+  }
+}

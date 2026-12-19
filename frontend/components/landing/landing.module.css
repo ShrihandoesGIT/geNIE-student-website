@@ -1,0 +1,71 @@
+/* Sage editorial. */
+.root {
+  --page: #b5c8b5;
+  --sage: #829d8c;
+  --cream: #f1ebdd;
+  --ivory: #faf7ef;
+  --paprika: #b74732;
+  --terracotta: #d77a55;
+  --forest: #20382e;
+  --lavender: #cdbbdd;
+  background: var(--page);
+  color: var(--forest);
+  /* clip, not hidden: hidden would stop the sticky sections from pinning */
+  overflow-x: clip;
+}
+
+.root :focus-visible {
+  outline: 2px solid var(--paprika);
+  outline-offset: 3px;
+}
+
+/* Soft light on the sage, so the parallax layer still has something to move. */
+.blob {
+  position: absolute;
+  border-radius: 999px;
+  pointer-events: none;
+  animation: drift 18s ease-in-out infinite alternate;
+}
+
+.washCream {
+  background: radial-gradient(closest-side, rgb(241 235 221 / 0.6), transparent);
+}
+
+.washSage {
+  background: radial-gradient(closest-side, rgb(130 157 140 / 0.35), transparent);
+  animation-delay: -7s;
+}
+
+.washIvory {
+  background: radial-gradient(closest-side, rgb(250 247 239 / 0.35), transparent);
+  animation-delay: -12s;
+}
+
+/* Follows the cursor on desktop; the position is set from script. */
+.glow {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: radial-gradient(
+    360px circle at var(--mx, 50%) var(--my, 40%),
+    rgb(250 247 239 / 0.22),
+    transparent 70%
+  );
+}
+
+@keyframes drift {
+  from {
+    translate: -4% -3%;
+    scale: 1;
+  }
+  to {
+    translate: 5% 4%;
+    scale: 1.14;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .blob {
+    animation: none;
+  }
+}
