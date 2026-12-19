@@ -41,7 +41,7 @@ export function Logo({ compact = false, tone = "default", className = "" }: Logo
   return (
     <span
       role="img"
-      aria-label="GeNIE, by Shrihan Reddy and Aditi Singh"
+      aria-label="GeNIE, by Aditi Singh and Shrihan Reddy"
       className={`inline-flex shrink-0 flex-col items-start ${className}`}
     >
       <Wordmark
@@ -57,8 +57,8 @@ export function Logo({ compact = false, tone = "default", className = "" }: Logo
             : "mt-1.5 text-[9.5px] tracking-[0.14em] sm:text-[11px] sm:tracking-[0.18em]"
         } ${onDeep ? "text-on-deep-soft" : "text-ink-soft"}`}
       >
-        <span className={compact ? "block sm:inline" : ""}>By Shrihan Reddy </span>
-        <span className={compact ? "block sm:inline" : ""}>&amp; Aditi Singh</span>
+        <span className={compact ? "block sm:inline" : ""}>By Aditi Singh </span>
+        <span className={compact ? "block sm:inline" : ""}>&amp; Shrihan Reddy</span>
       </span>
     </span>
   );

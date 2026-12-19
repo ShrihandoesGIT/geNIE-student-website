@@ -10,8 +10,8 @@ export function SectionNav() {
   const { session } = useSession();
   const items = [
     { href: session ? "/dashboard" : "/login", label: "Attendance", active: pathname === "/dashboard" },
-    { href: "/academics", label: "Academic Performance", short: "Academics", active: pathname === "/academics" },
-    { href: "/campus-connect", label: "Campus Connect", active: pathname === "/campus-connect" },
+    { href: "/academics", label: "Academic Performance", short: "Academics", soon: true, active: pathname === "/academics" },
+    { href: "/campus-connect", label: "Campus Connect", short: "Campus", soon: true, active: pathname === "/campus-connect" },
   ];
 
   return (
@@ -21,7 +21,7 @@ export function SectionNav() {
           key={item.label}
           href={item.href}
           aria-current={item.active ? "page" : undefined}
-          className={`shrink-0 whitespace-nowrap rounded-full px-3 py-1.5 sm:px-3.5 text-[13px] font-semibold outline-none transition focus-visible:ring-4 focus-visible:ring-accent/25 ${
+          className={`shrink-0 whitespace-nowrap rounded-full px-2.5 py-1.5 sm:px-3.5 text-[13px] font-semibold outline-none transition focus-visible:ring-4 focus-visible:ring-accent/25 ${
             item.active
               ? "bg-[#b74732] text-[#faf7ef]"
               : "text-ink-soft hover:bg-surface-2 hover:text-ink"
@@ -35,6 +35,9 @@ export function SectionNav() {
           ) : (
             item.label
           )}
+          {item.soon ? (
+            <span className="ml-1 text-[9px] font-bold uppercase tracking-[0.06em] sm:ml-1.5 sm:tracking-[0.14em]">Soon</span>
+          ) : null}
         </Link>
       ))}
     </nav>

@@ -374,12 +374,7 @@ export function LoginForm() {
         </div>
 
         <p className="mt-4 text-center text-[13px]">
-          <Link
-            href="/academics"
-            className="rounded-full font-semibold text-brand underline-offset-4 outline-none hover:underline focus-visible:ring-4 focus-visible:ring-accent/25"
-          >
-            SGPA and CGPA calculator, no sign-in needed
-          </Link>
+          <span className="font-semibold text-ink-soft">SGPA and CGPA calculators (coming soon)</span>
           <span aria-hidden> · </span>
           <Link
             href="/campus-connect"

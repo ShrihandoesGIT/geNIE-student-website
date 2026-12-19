@@ -1,6 +1,6 @@
 # GeNIE
 
-**Your Campus. Your Edge.** By Shrihan Reddy & Aditi Singh. An unofficial student app, not endorsed by NIE.
+**Your Campus. Your Edge.** By Aditi Singh & Shrihan Reddy. An unofficial student app, not endorsed by NIE.
 
 Know where you stand. Plan your semester.
 
@@ -77,7 +77,15 @@ The backend does not send a student name, so the live dashboard greets with
 
 ## Academic performance
 
-`/academics` has SGPA and CGPA calculators that work without signing in. The default
+The SGPA and CGPA calculators are marked **coming soon**: `/academics` shows a preview
+and nothing links to a working calculator. The code is kept. To release it, set
+`CALCULATORS_AVAILABLE` in `lib/features.ts` to `true` and update the "coming soon" text in
+`Sections.tsx`, `SectionNav.tsx`, `DynamicIsland.tsx` and `LoginForm.tsx`.
+
+Creator names, links and introductions live in `lib/creators.ts` and appear at
+`/creators/<slug>`.
+
+When released, the calculators work without signing in. The default
 grade points and formulas come from NIE's 2022-23 B.E. Academic Regulations (section
 11.3 to 11.5) and can be edited.
 

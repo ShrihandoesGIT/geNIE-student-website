@@ -62,7 +62,7 @@ export function DynamicIsland() {
       icon: ClipboardCheck,
       href: session ? "/dashboard" : "/login",
     },
-    { label: "CGPA", short: "CGPA", icon: GraduationCap, href: "/academics" },
+    { label: "SGPA and CGPA calculators", short: "SGPA · CGPA", icon: GraduationCap, soon: true },
     { label: "Campus Connect", short: "Campus", icon: Users, href: "/campus-connect", soon: true },
     { label: "Timetable", short: "Timetable", icon: CalendarDays, soon: true },
     { label: "Resources", short: "Resources", icon: Library, soon: true },
@@ -257,7 +257,9 @@ export function DynamicIsland() {
                     ) : (
                       <button
                         type="button"
-                        onClick={() => setNotice(`${label} is coming soon.`)}
+                        onClick={() =>
+                          setNotice(`${label} ${label.endsWith("calculators") ? "are" : "is"} coming soon.`)
+                        }
                         aria-label={name}
                         title={name}
                         className={itemClass(false)}

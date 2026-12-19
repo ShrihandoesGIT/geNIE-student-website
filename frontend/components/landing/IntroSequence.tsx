@@ -16,7 +16,7 @@ import styles from "./landing.module.css";
 const TAGLINE = "Your campus. Your possibilities.";
 const ABOUT =
   "GeNIE brings your academic journey and campus experience together in one connected space.";
-const BYLINE = "By Shrihan Reddy & Aditi Singh";
+const BYLINE = "By Aditi Singh & Shrihan Reddy";
 
 const clamp = (value: number) => Math.min(1, Math.max(0, value));
 /** Progress through one part of the sequence, eased. */

@@ -33,8 +33,8 @@ export const metadata: Metadata = {
   description:
     "Your campus. Your possibilities. An unofficial student app: track Contineo attendance subject by subject, with safe bunks and the classes you need for an 85% or 75% target.",
   applicationName: "GeNIE",
-  authors: [{ name: "Shrihan Reddy" }, { name: "Aditi Singh" }],
-  creator: "Shrihan Reddy & Aditi Singh",
+  authors: [{ name: "Aditi Singh" }, { name: "Shrihan Reddy" }],
+  creator: "Aditi Singh & Shrihan Reddy",
 };
 
 export const viewport: Viewport = {

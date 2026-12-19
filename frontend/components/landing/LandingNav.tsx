@@ -41,7 +41,7 @@ export function LandingNav({ intro }: { intro: MotionValue<number> }) {
           style={{ opacity: brandOpacity }}
           className="hidden text-[10px] font-semibold uppercase tracking-[0.18em] xl:block"
         >
-          By Shrihan Reddy &amp; Aditi Singh
+          By Aditi Singh &amp; Shrihan Reddy
         </motion.span>
         </div>
 

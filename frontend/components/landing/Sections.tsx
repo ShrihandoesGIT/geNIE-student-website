@@ -1,10 +1,11 @@
 "use client";
 
-import { useRef } from "react";
+import { Fragment, useRef } from "react";
 import Link from "next/link";
 import { motion, useReducedMotion, useScroll, useTransform } from "framer-motion";
 import { ArrowRight, BookOpen, Sparkles, Users } from "lucide-react";
 import { Wordmark } from "@/components/brand/Logo";
+import { CREATORS } from "@/lib/creators";
 import { Reveal } from "./Reveal";
 import styles from "./landing.module.css";
 
@@ -26,15 +27,7 @@ const FEATURES = [
   },
   {
     title: "Academic Performance",
-    points: [
-      "SGPA calculator",
-      "CGPA calculator",
-      "Semester-wise calculations",
-      "Clear input validation",
-      "Credit-weighted method, shown on the page",
-    ],
-    href: "/academics",
-    action: "Open calculators",
+    points: ["SGPA calculator: coming soon", "CGPA calculator: coming soon"],
   },
   {
     title: "Campus Connect",
@@ -225,21 +218,32 @@ export function Creators() {
         The people behind GeNIE
       </h2>
       <ul className="mt-12 space-y-14">
-        <motion.li style={reduce ? undefined : { x: left }} className={`${name} mr-[6%]`}>
-          Shrihan <br />
-          <em className="text-(--paprika)">Reddy</em>
-        </motion.li>
-        <li
-          aria-hidden
-          className="h-px bg-(--sage)"
-        />
-        <motion.li
-          style={reduce ? undefined : { x: right }}
-          className={`${name} ml-[6%] text-right`}
-        >
-          Aditi <br />
-          <em className="text-(--paprika)">Singh</em>
-        </motion.li>
+        {CREATORS.map((creator, index) => {
+          const second = index % 2 === 1;
+          return (
+            <Fragment key={creator.slug}>
+              {index > 0 ? <li aria-hidden className="h-px bg-(--sage)" /> : null}
+              <motion.li
+                style={reduce ? undefined : { x: second ? right : left }}
+                className={second ? "ml-[6%] text-right" : "mr-[6%]"}
+              >
+                <Link href={`/creators/${creator.slug}`} className="group inline-block">
+                  <span className={`block ${name}`}>
+                    {creator.firstName} <br />
+                    <em className="text-(--paprika)">{creator.lastName}</em>
+                  </span>
+                  <span className="mt-3 inline-flex items-center gap-2 text-sm font-bold underline-offset-4 group-hover:underline">
+                    View profile
+                    <ArrowRight
+                      className="size-4 transition-transform group-hover:translate-x-1"
+                      aria-hidden
+                    />
+                  </span>
+                </Link>
+              </motion.li>
+            </Fragment>
+          );
+        })}
       </ul>
       </div>
     </section>
@@ -281,7 +285,7 @@ export function FinalCall() {
               dot
             />
             <p className="mt-3 text-[11px] font-semibold uppercase tracking-[0.2em]">
-              By Shrihan Reddy &amp; Aditi Singh
+              By Aditi Singh &amp; Shrihan Reddy
             </p>
             <p className="mt-1 font-serif text-sm italic">Learn. Connect. Grow.</p>
           </div>
@@ -291,9 +295,7 @@ export function FinalCall() {
                 Sign in
               </Link>
               <span aria-hidden> · </span>
-              <Link href="/academics" className="hover:text-(--paprika)">
-                Calculators
-              </Link>
+              <span>Calculators (coming soon)</span>
               <span aria-hidden> · </span>
               <Link href="/campus-connect" className="hover:text-(--paprika)">
                 Campus Connect
