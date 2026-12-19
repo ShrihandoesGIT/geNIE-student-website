@@ -5,6 +5,7 @@ import Link from "next/link";
 import { motion, useReducedMotion, useScroll, useTransform } from "framer-motion";
 import { ArrowRight, BookOpen, Sparkles, Users } from "lucide-react";
 import { Wordmark } from "@/components/brand/Logo";
+import { GitHubMark, LinkedInMark } from "@/components/creators/BrandMarks";
 import { CREATORS } from "@/lib/creators";
 import { Reveal } from "./Reveal";
 import styles from "./landing.module.css";
@@ -204,7 +205,7 @@ export function Creators() {
   const { scrollYProgress } = useScroll({ target: ref, offset: ["start end", "end start"] });
   const left = useTransform(scrollYProgress, [0, 1], ["-4%", "4%"]);
   const right = useTransform(scrollYProgress, [0, 1], ["4%", "-4%"]);
-  const name = "font-serif text-[17vw] font-medium leading-[0.96] tracking-[-0.03em] lg:text-[9.5rem]";
+  const name = "font-serif text-[17vw] font-medium leading-[0.96] tracking-[-0.03em] md:text-[min(12vw,9.5rem)]";
 
   return (
     <section
@@ -223,24 +224,45 @@ export function Creators() {
           return (
             <Fragment key={creator.slug}>
               {index > 0 ? <li aria-hidden className="h-px bg-(--sage)" /> : null}
-              <motion.li
-                style={reduce ? undefined : { x: second ? right : left }}
-                className={second ? "ml-[6%] text-right" : "mr-[6%]"}
-              >
-                <Link href={`/creators/${creator.slug}`} className="group inline-block">
-                  <span className={`block ${name}`}>
-                    {creator.firstName} <br />
-                    <em className="text-(--paprika)">{creator.lastName}</em>
-                  </span>
-                  <span className="mt-3 inline-flex items-center gap-2 text-sm font-bold underline-offset-4 group-hover:underline">
-                    View profile
-                    <ArrowRight
-                      className="size-4 transition-transform group-hover:translate-x-1"
-                      aria-hidden
-                    />
-                  </span>
-                </Link>
-              </motion.li>
+              <li className="grid gap-6 md:grid-cols-[min(43vw,34rem)_minmax(0,1fr)] md:items-center md:gap-8 lg:gap-14">
+                {/* Only the name drifts with the scroll, so the text beside it stays still. */}
+                <motion.div style={reduce ? undefined : { x: second ? right : left }}>
+                  <Link href={`/creators/${creator.slug}`} className="inline-block">
+                    <span className={`block ${name}`}>
+                      {creator.firstName} <br />
+                      <em className="text-(--paprika)">{creator.lastName}</em>
+                    </span>
+                  </Link>
+                </motion.div>
+                <div>
+                  {creator.intro ? (
+                    <p className="max-w-2xl font-sans text-base leading-[1.75] md:text-lg md:leading-[1.75]">
+                      {creator.intro}
+                    </p>
+                  ) : null}
+                  <ul className="mt-6 flex gap-5 text-sm font-bold">
+                    {[
+                      { label: "LinkedIn", href: creator.linkedin, Mark: LinkedInMark },
+                      { label: "GitHub", href: creator.github, Mark: GitHubMark },
+                    ].map(({ label, href, Mark }) => (
+                      <li key={label}>
+                        <a
+                          href={href}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="inline-flex items-center gap-1.5 underline-offset-4 hover:text-(--paprika) hover:underline"
+                        >
+                          <Mark className="size-4" />
+                          {label}
+                          <span className="sr-only">
+                            : {creator.firstName} {creator.lastName}, opens in a new tab
+                          </span>
+                        </a>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              </li>
             </Fragment>
           );
         })}
